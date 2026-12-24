@@ -1,3 +1,4 @@
+import java.io.FileWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
@@ -42,6 +43,18 @@ public class ActionsRecord {
         Connection con = null;
         PreparedStatement stmt = null;
 
+        // this will add the current date up to the milliseconds boi which is the same format as DATETIME
+        String actionDate = LocalDateTime.now().toString().replace("T"," ");
+
+        // the login username can be anything the user types, usernames in the database are 32 characters max
+        // a longer name would make the insert fail and the action would not be recorded
+        if (userName.length() > 32) {
+            userName = userName.substring(0, 32);
+        }
+
+        // write to the file first, so the action is still saved if the database is down
+        writeToLogFile(userName, actionTaken, actionDate);
+
         try {
             con = DBUtils.establishConnection();
 
@@ -49,8 +62,7 @@ public class ActionsRecord {
             stmt = con.prepareStatement(query);
             stmt.setString(1, userName);
             stmt.setString(2, actionTaken);
-            // this will add the current date up to the milliseconds boi which is the same format as DATETIME
-            stmt.setString(3, LocalDateTime.now().toString().replace("T"," ") );
+            stmt.setString(3, actionDate);
 
 
             stmt.executeUpdate();
@@ -65,6 +77,20 @@ public class ActionsRecord {
             try {
                 DBUtils.closeConnection(con, stmt);
             } catch (Exception ignored) {}
+        }
+    }
+
+    // write the same action to actions.log, one line for every action, so it can be read outside the app
+    private static void writeToLogFile(String userName, String actionTaken, String actionDate) {
+        // remove double quotes and new lines so nobody can add a fake field or a fake line to the log
+        String cleanUser = userName.replaceAll("[\"\\r\\n]", "'");
+        String cleanAction = actionTaken.replaceAll("[\"\\r\\n]", "'");
+
+        // true means add to the end of the file, not replace it
+        try (FileWriter writer = new FileWriter("actions.log", true)) {
+            writer.write(actionDate + " user=\"" + cleanUser + "\" action=\"" + cleanAction + "\"\n");
+        } catch (Exception ex) {
+            System.out.println("Log file error:" + ex.getMessage());
         }
     }
 

@@ -74,6 +74,7 @@ public class UserLogin {
 
         // 1) check if account is locked
         if (AuthorizationService.isAccountLocked(username)) {
+            ActionsRecord.recordAction(username, "Login Blocked, account is locked");
             showAlert("Account Locked", "This account is locked after 3 failed login attempts.");
             return;
         }
@@ -83,6 +84,7 @@ public class UserLogin {
         if(loggedInUser != null){
             // reset failed attempts if both username and password are correct
             AuthorizationService.resetFailedAttempts(username);
+            ActionsRecord.recordAction(loggedInUser.getUsername(), "Login Success");
             // Authorization, grant the logged-in user access based on the role
             if (AuthorizationService.isManager(loggedInUser)){
                 ManagerView managerView = new ManagerView(stage,loggedInUser);
@@ -95,6 +97,8 @@ public class UserLogin {
                 maintenanceView.show();
             }
             }else{
+            // record the failed login, even if the username does not exist
+            ActionsRecord.recordAction(username, "Login Failed");
             AuthorizationService.incrementFailedAttempts(username);
             // check if now locked
             if (AuthorizationService.isAccountLocked(username)) {
