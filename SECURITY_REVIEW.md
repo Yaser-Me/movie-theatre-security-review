@@ -1,0 +1,62 @@
+# Security review: Movie Theatre Management System
+
+**App:** JavaFX desktop app with a MySQL/MariaDB database
+**Retest date:** 24 December 2026
+**Result:** 4 problems found, all 4 fixed and tested again
+
+## How it was reviewed
+
+1. **Threat model:** 20 STRIDE threats and 13 threat cards with DREAD ratings.
+2. **SAST:** the VCG scan gave 50 results. The 3 critical ones were possible SQL injection in the reports. They are false positives, because those queries are fixed text and no user input goes into them.
+3. **Manual tests:** 9 tests in the testing document, all passed.
+4. **Checking the threat model against the running app:** this is where the 4 problems below were found.
+
+| # | Problem | Severity | Status |
+|---|---|---|---|
+| 1 | The app connects to the database as `root` with no password | High | Fixed |
+| 2 | Login attempts are not logged | Medium | Fixed |
+| 3 | The same seat can be sold twice | Medium | Fixed, one limit left |
+| 4 | A locked account can't be unlocked from the app | Low | Fixed |
+
+The severity of 1, 2 and 3 follows the DREAD ratings in the threat model (14/15, 10/15 and 10/15). Number 4 was not in the threat model, it is rated low because it only affects availability and could be fixed in the database.
+
+## 1. Database access as root
+
+- **Problem:** `DBUtils.java` had the username `root` and an empty password in the code.
+- **Evidence:** using the app's own connection, it was possible to read the database server's user table.
+- **Cause:** the default local database account was never replaced.
+- **Fix:** the login details come from environment variables, and `create_app_user.sql` creates a user that only gets what the app needs.
+- **Retest:** with the new user, deleting or editing log records, changing a user's role and dropping a table were all denied. The other screens still worked.
+
+## 2. Login attempts not logged
+
+- **Problem:** the threat model says to review repeated failed logins in the action log, but the log only had the account lock, not the attempts.
+- **Evidence:** 6 login attempts (3 correct, 3 wrong) added 0 records to the log.
+- **Cause:** `validateLogin()` in `UserLogin.java` never called the logging method.
+- **Fix:** successful, failed and blocked logins are recorded in the database and in `actions.log`. Long usernames are cut to 32 characters, because a longer one could make the database insert fail and hide the attempt. Passwords are not logged.
+- **Retest:** the same 6 attempts added 6 records. A 500 character username was also recorded.
+
+## 3. Same seat sold twice
+
+- **Problem:** two payment screens open for the same seat could both finish the booking.
+- **Evidence:** both screens showed "Ticket booked", and the database had 2 tickets for one seat.
+- **Cause:** the seat was checked before the payment screen opened, and nothing checked it again when the ticket was saved. The earlier manual test passed because it booked the seat one time after the other, not from two open screens.
+- **Fix:** a unique key on showtime and seat in `theater.sql`, so the database rejects the second ticket. `BookTicket.java` cancels the booking and shows "Seat Already Taken".
+- **Retest:** 1 ticket and 1 payment were saved, and the second screen was rejected.
+- **Limit left:** the second person is only rejected after filling the payment screen. Here no payment is saved for them, because the ticket and payment are saved together. An app that takes real payments should hold the seat for a few minutes before the payment.
+
+## 4. No way to unlock an account
+
+- **Problem:** an account is locked after 3 failed logins, and there was no screen to unlock it. Anyone could lock another user out by typing 3 wrong passwords.
+- **Evidence:** after the lock, the correct password was also rejected. The only code that resets the lock runs after a successful login.
+- **Cause:** the lock was built without a way to undo it.
+- **Fix:** an unlock screen for the manager. A reason is required, and the log saves who unlocked the account and why.
+- **Retest:** the manager unlocked a staff account and the staff login worked again. Opening the screen as staff was rejected.
+
+## What is still open
+
+- If the only manager account is locked, it still has to be unlocked in the database.
+- Someone can still lock an account on purpose, the unlock screen only makes it easier to recover.
+- `actions.log` is on the same PC, so someone with access to the PC can change it.
+- The log saves the username as it was typed. If someone types a password there by mistake, it will be saved.
+- The retest was done on a local test database with demo data. There are no automated tests in the project yet.
