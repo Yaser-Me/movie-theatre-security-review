@@ -209,9 +209,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`userId`, `username`, `password`, `role`, `failedAttempts`, `isLocked`) VALUES
-(1, 'Manager', '$2a$12$427bzvuT1EVbkmgVBQ2VGeGqNSVspuEweJy52nA9mkN.hZKS5oADi', 'MANAGER', 0, 0),
-(2, 'Staff', '$2a$12$KX57BsBxly9E.eZdKwQBMe4TjkIcWDk8H.YbHCHB7o1g234ciBux6', 'STAFF', 0, 0),
-(3, 'Maintenance', '$2a$12$zt354niswjMINPE3gmog6uHf2zu2pmMFAZHTpB87bX7bLHE69k8pu', 'MAINTENANCE', 0, 0);
+(1, 'Manager', '$2a$12$chAkLL.0Vo3.ljqg.fAi.O1eTUwO6.Eg.qcoa3VqorAXbt30kQa0S', 'MANAGER', 0, 0),
+(2, 'Staff', '$2a$12$5MpETdhF6zQwd5XhuhUQS.EKpMgXcM0fuBXToicPXb/P1BKRlT0nq', 'STAFF', 0, 0),
+(3, 'Maintenance', '$2a$12$cs2O38fCSEk764G8MXUVZ./imFgDT7Km.TcYKdKEYgBYH/Y3Wlfa6', 'MAINTENANCE', 0, 0);
 
 --
 -- Indexes for dumped tables
