@@ -7,7 +7,7 @@
 ## How it was reviewed
 
 1. **Threat model:** 20 STRIDE threats and 13 threat cards with DREAD ratings.
-2. **SAST:** the VCG scan gave 50 results. The 3 critical ones were possible SQL injection in the reports. They are false positives, because those queries are fixed text and no user input goes into them.
+2. **SAST:** the VCG scan gave 50 results. The 3 critical ones were possible SQL injection in the reports. They are false positives, because those queries are fixed text and no user input goes into them. The [table below](#scan-results) has all 50.
 3. **Manual tests:** 9 tests in the testing document, all passed.
 4. **Checking the threat model against the running app:** this is where the 4 problems below were found.
 
@@ -21,6 +21,17 @@
 The severity of 1, 2 and 3 follows the STRIDE table in the threat model, which rates exposed database credentials, weak logs and booking the same seat again as High. The DREAD table gives the double booking a lower score (10/15, Medium), but the abuse case for it in the requirements (A003) is also High.
 
 Number 4 was not in the threat model. It is rated low because it only affects availability and could be fixed in the database.
+
+## Scan results
+
+| Level | Count | What VCG flagged | Decision |
+|---|---|---|---|
+| Critical | 3 | Possible SQL injection in the 3 report queries | False positive, fixed text with no user input |
+| Standard | 1 | Loading a file with `getResourceAsStream` | False positive, it only loads the app's own seat image |
+| Low | 11 | Math on number types that could overflow | No risk found: 4 join text, 3 add 1 to a small number, 2 use -1 as "not found", 2 are regex checks |
+| Potential | 35 | Classes not marked as `final` | Best practice only, not changed |
+
+The testing document says all the low ones are regex checks. Only 2 of them are, but none of the 11 is a security problem.
 
 ## 1. Database access as root
 

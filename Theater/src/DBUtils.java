@@ -9,7 +9,7 @@ public class DBUtils {
     public static Connection establishConnection() {
         Connection con = null;
         if (appUsername == null || appPassword == null) {
-            System.out.println("DB_USER and DB_PASSWORD are not set, check the README");
+            System.out.println("DB_USER and DB_PASSWORD are not set, check RUN.md");
             return null;
         }
         try {

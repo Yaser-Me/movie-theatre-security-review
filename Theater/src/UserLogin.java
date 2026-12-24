@@ -12,6 +12,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+import java.sql.Connection;
+
 
 public class UserLogin {
     private Scene loginScene;
@@ -71,6 +73,15 @@ public class UserLogin {
             showAlert("ERROR", "Fields cannot be empty");
             return;
         }
+
+        // check the database first, so a connection problem does not look like a wrong password
+        Connection con = DBUtils.establishConnection();
+        if (con == null) {
+            ActionsRecord.recordAction(username, "Login Not Checked, no database connection");
+            showAlert("Database Error", "Can't connect to the database. Check DB_USER, DB_PASSWORD and that MySQL is running.");
+            return;
+        }
+        DBUtils.closeConnection(con, null);
 
         // 1) check if account is locked
         if (AuthorizationService.isAccountLocked(username)) {

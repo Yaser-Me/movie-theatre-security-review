@@ -21,5 +21,5 @@ The demo usernames and passwords are in `accounts.example.txt`.
 
 ## Problems
 
-- **The correct password is rejected:** check the console. A database connection problem also shows up as a failed login.
+- **"Can't connect to the database":** check that `DB_USER` and `DB_PASSWORD` are set in the same Command Prompt window, and that MySQL is running. The console shows the exact error.
 - **The import fails on an older `theater` database:** the tables already exist. Delete the old database first, then create it and import again. This removes the data in it.

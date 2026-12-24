@@ -4,6 +4,8 @@ A security review of a Java desktop app with a MySQL database, from a Secure Sof
 
 **4 security problems found, fixed and tested again.** [Read the full review](SECURITY_REVIEW.md)
 
+**My work:** I did the threat model, the security testing and the code review fixes for this course app in April 2026. In December 2026 I went back, reproduced the double booking, and retested and fixed the 4 problems with AI help. The app itself was built for the course, this repo is about its security review.
+
 ## Results
 
 | Problem | Before | After |
@@ -20,10 +22,10 @@ A security review of a Java desktop app with a MySQL database, from a Secure Sof
 | Skill | How it was used | Evidence |
 |---|---|---|
 | Threat modeling | 20 STRIDE threats, main ones scored with DREAD | [Threat model](MTMS_Threat_Modelling.pdf) |
-| Static analysis | Reviewed 50 scanner results by type, the 3 critical ones were false positives | [Testing](testing.pdf), [scan output](VCG_SAST_test_results.txt) |
+| Static analysis | Reviewed 50 scanner results by type, the 3 critical ones were false positives | [How each result was judged](SECURITY_REVIEW.md#scan-results), [scan output](VCG_SAST_test_results.txt) |
 | Security testing | 9 manual tests, including SQL injection and invalid input | [Testing](testing.pdf) |
 | Least privilege | Replaced `root` with an account that only gets what the app needs | [create_app_user.sql](create_app_user.sql) |
-| Security logging | Logged successful, failed and blocked logins | [UserLogin.java](Theater/src/UserLogin.java#L65-L110) |
+| Security logging | Logged successful, failed and blocked logins | [UserLogin.java](Theater/src/UserLogin.java#L67-L121) |
 | Database integrity | Added a unique key so one seat has one ticket | [theater.sql](theater.sql#L259-L261) |
 
 **Built with:** Java, JavaFX, MySQL/MariaDB, BCrypt
