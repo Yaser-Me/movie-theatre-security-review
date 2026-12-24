@@ -7,9 +7,9 @@
 ## How it was reviewed
 
 1. **Threat model:** 20 STRIDE threats and 13 threat cards with DREAD ratings.
-2. **SAST:** the VCG scan gave 50 results. The 3 critical ones were possible SQL injection in the reports. They are false positives, because those queries are fixed text and no user input goes into them. The [table below](#scan-results) has all 50.
+2. **SAST:** the VCG scan gave 50 results. The 3 critical ones were possible SQL injection in the reports. They are false positives, because those queries are fixed text and no user input goes into them. The [table below](#scan-results) covers all 50 by type.
 3. **Manual tests:** 9 tests in the testing document, all passed.
-4. **Checking the threat model against the running app:** this is where the 4 problems below were found.
+4. **Running the app and comparing it with the threat model:** this is where the 4 problems below were found.
 
 | # | Problem | Severity | Status |
 |---|---|---|---|

@@ -22,7 +22,7 @@ A security review of a Java desktop app with a MySQL database, from a Secure Sof
 | Skill | How it was used | Evidence |
 |---|---|---|
 | Threat modeling | 20 STRIDE threats, main ones scored with DREAD | [Threat model](MTMS_Threat_Modelling.pdf) |
-| Static analysis | Reviewed 50 scanner results by type, the 3 critical ones were false positives | [How each result was judged](SECURITY_REVIEW.md#scan-results), [scan output](VCG_SAST_test_results.txt) |
+| Static analysis | Reviewed 50 scanner results by type, the 3 critical ones were false positives | [How the results were judged](SECURITY_REVIEW.md#scan-results), [scan output](VCG_SAST_test_results.txt) |
 | Security testing | 9 manual tests, including SQL injection and invalid input | [Testing](testing.pdf) |
 | Least privilege | Replaced `root` with an account that only gets what the app needs | [create_app_user.sql](create_app_user.sql) |
 | Security logging | Logged successful, failed and blocked logins | [UserLogin.java](Theater/src/UserLogin.java#L67-L121) |
