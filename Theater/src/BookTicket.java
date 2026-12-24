@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLIntegrityConstraintViolationException;
 
 public class BookTicket {
     private Stage   stage;
@@ -146,6 +147,18 @@ public class BookTicket {
 
                 StaffView staffView = new StaffView(stage, currentUser);
                 staffView.show();
+
+            // the database only allows one ticket for the same showtime and seat
+            // so if someone else booked the seat while this screen was open, we end up here
+            } catch (SQLIntegrityConstraintViolationException ex) {
+                try {
+                    con.rollback();
+                } catch (Exception rollbackEx) {
+                    System.out.println("Rollback error: " + rollbackEx.getMessage());
+                }
+
+                System.out.println("Transaction error: " + ex.getMessage());
+                showAlert("Error", "Seat Already Taken");
 
             } catch (Exception ex) {
                 try {

@@ -257,7 +257,8 @@ ALTER TABLE `showtime`
 -- Indexes for table `ticket`
 --
 ALTER TABLE `ticket`
-  ADD PRIMARY KEY (`ticketId`);
+  ADD PRIMARY KEY (`ticketId`),
+  ADD UNIQUE KEY `showtimeSeat` (`showtimeId`,`seat`);
 
 --
 -- Indexes for table `users`
