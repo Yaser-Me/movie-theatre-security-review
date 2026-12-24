@@ -34,6 +34,9 @@ public class ManagerView {
         Button generateReportBtn = new Button("Generate Report");
         generateReportBtn.setPrefWidth(200);
 
+        Button unlockAccountBtn = new Button("Unlock Account");
+        unlockAccountBtn.setPrefWidth(200);
+
         Button logoutBtn = new Button("Logout");
         logoutBtn.setPrefWidth(200);
 
@@ -60,6 +63,11 @@ public class ManagerView {
             generateReport.show();
         });
 
+        unlockAccountBtn.setOnAction(e -> {
+            UnlockAccount unlockAccount = new UnlockAccount(stage,currentUser);
+            unlockAccount.show();
+        });
+
         // Logout --> return to UserLogin
         logoutBtn.setOnAction(e -> {
             UserLogin loginView = new UserLogin(stage);
@@ -69,7 +77,7 @@ public class ManagerView {
         // Layout
         VBox ManagerLayout = new VBox(15);
         ManagerLayout.setPadding(new Insets(10));
-        ManagerLayout.getChildren().addAll(title,manageMoviesBtn,manageScheduleBtn,showAllTicketsBtn,generateReportBtn,logoutBtn);
+        ManagerLayout.getChildren().addAll(title,manageMoviesBtn,manageScheduleBtn,showAllTicketsBtn,generateReportBtn,unlockAccountBtn,logoutBtn);
 
         // Scene then stage
         Scene scene = new Scene(ManagerLayout, 600, 600);
