@@ -14,11 +14,13 @@
 | # | Problem | Severity | Status |
 |---|---|---|---|
 | 1 | The app connects to the database as `root` with no password | High | Fixed |
-| 2 | Login attempts are not logged | Medium | Fixed |
-| 3 | The same seat can be sold twice | Medium | Fixed, one limit left |
+| 2 | Login attempts are not logged | High | Fixed |
+| 3 | The same seat can be sold twice | High | Fixed, one limit left |
 | 4 | A locked account can't be unlocked from the app | Low | Fixed |
 
-The severity of 1, 2 and 3 follows the DREAD ratings in the threat model (14/15, 10/15 and 10/15). Number 4 was not in the threat model, it is rated low because it only affects availability and could be fixed in the database.
+The severity of 1, 2 and 3 follows the STRIDE table in the threat model, which rates exposed database credentials, weak logs and booking the same seat again as High. The DREAD table gives the double booking a lower score (10/15, Medium), but the abuse case for it in the requirements (A003) is also High.
+
+Number 4 was not in the threat model. It is rated low because it only affects availability and could be fixed in the database.
 
 ## 1. Database access as root
 
@@ -31,16 +33,16 @@ The severity of 1, 2 and 3 follows the DREAD ratings in the threat model (14/15,
 ## 2. Login attempts not logged
 
 - **Problem:** the threat model says to review repeated failed logins in the action log, but the log only had the account lock, not the attempts.
-- **Evidence:** 6 login attempts (3 correct, 3 wrong) added 0 records to the log.
+- **Evidence:** 6 login attempts added 0 records to the log: 3 correct logins (one for each role), 1 wrong password for `staff`, and 2 SQL injection attempts in the username. The wrong ones used 3 different usernames, so no account was locked. 3 wrong passwords on the same account would have logged the lock only.
 - **Cause:** `validateLogin()` in `UserLogin.java` never called the logging method.
-- **Fix:** successful, failed and blocked logins are recorded in the database and in `actions.log`. Long usernames are cut to 32 characters, because a longer one could make the database insert fail and hide the attempt. Passwords are not logged.
+- **Fix:** successful, failed and blocked logins are recorded in the database and in `actions.log`. Long usernames are cut to 32 characters, the maximum for a real username. The log column fits 256 characters, so a longer one could make the insert fail and hide the attempt. Passwords are not logged.
 - **Retest:** the same 6 attempts added 6 records. A 500 character username was also recorded.
 
 ## 3. Same seat sold twice
 
-- **Problem:** two payment screens open for the same seat could both finish the booking.
+- **Problem:** two payment screens open for the same seat could both finish the booking. Abuse case A003 already described this, someone reserving the same seat before the first booking finishes.
 - **Evidence:** both screens showed "Ticket booked", and the database had 2 tickets for one seat.
-- **Cause:** the seat was checked before the payment screen opened, and nothing checked it again when the ticket was saved. The earlier manual test passed because it booked the seat one time after the other, not from two open screens.
+- **Cause:** the seat was checked before the payment screen opened, and nothing checked it again when the ticket was saved. The earlier manual test (DAST-05) missed it because it booked the seat one time after the other, not from two open screens.
 - **Fix:** a unique key on showtime and seat in `theater.sql`, so the database rejects the second ticket. `BookTicket.java` cancels the booking and shows "Seat Already Taken".
 - **Retest:** 1 ticket and 1 payment were saved, and the second screen was rejected.
 - **Limit left:** the second person is only rejected after filling the payment screen. Here no payment is saved for them, because the ticket and payment are saved together. An app that takes real payments should hold the seat for a few minutes before the payment.
@@ -55,6 +57,11 @@ The severity of 1, 2 and 3 follows the DREAD ratings in the threat model (14/15,
 
 ## What is still open
 
+- All roles use the same database user, and the roles are only checked inside the app. Someone who gets that user's password can read the password hashes, unlock accounts, change movies and add fake log records. They can't edit or delete the old records.
+- If the database fails during a check, some checks return "no" instead of stopping. For example, the lock check returns "not locked", so the unlock screen could show success when the unlock failed. The checks for tickets and showtimes before a delete work the same way.
+- Two managers adding a showtime at the same time could use the same room and time slot. It is checked before saving, but the database has no unique key for it.
+- The failed login counter is read and then updated in two steps, so attempts from two open apps at the same time could give more than 3 tries.
+- There is no screen to change a forgotten password, unlocking only helps someone who knows it.
 - If the only manager account is locked, it still has to be unlocked in the database.
 - Someone can still lock an account on purpose, the unlock screen only makes it easier to recover.
 - `actions.log` is on the same PC, so someone with access to the PC can change it.

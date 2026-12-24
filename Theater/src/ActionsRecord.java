@@ -46,8 +46,8 @@ public class ActionsRecord {
         // this will add the current date up to the milliseconds boi which is the same format as DATETIME
         String actionDate = LocalDateTime.now().toString().replace("T"," ");
 
-        // the login username can be anything the user types, usernames in the database are 32 characters max
-        // a longer name would make the insert fail and the action would not be recorded
+        // the login username can be anything the user types, but real usernames are 32 characters max
+        // actionUser fits 256 characters, a longer name could make the insert fail and the action would not be recorded
         if (userName.length() > 32) {
             userName = userName.substring(0, 32);
         }

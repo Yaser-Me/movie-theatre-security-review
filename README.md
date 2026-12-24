@@ -64,12 +64,12 @@ java --module-path lib --add-modules javafx.controls -cp "out;lib/*" App
 
 The demo usernames and passwords are in `accounts.example.txt`. If the correct password is rejected, check the console, a database connection problem also shows up as a failed login.
 
-If you already have an older `theater` database, import it again to get the unique key and the new demo passwords.
+If you already have an older `theater` database, delete it first, then create it and import `theater.sql` again. This removes the data in it. Importing over the old one fails because the tables already exist.
 
 ## Limits
 
-This is a coursework project with demo data, not ready for production. The open points are listed at the end of the [security review](SECURITY_REVIEW.md#what-is-still-open).
+This is a coursework project with demo data, not ready for production. The main limit is that all roles use the same database user, and the roles are only checked inside the app. The other open points are listed at the end of the [security review](SECURITY_REVIEW.md#what-is-still-open).
 
 ## AI help
 
-ChatGPT was used for some of the SQL and syntax, this is noted in the code comments. Claude was used to test the app again in December 2026, write the fixes in the table above, and write the security review and this README.
+AI tools were used for some of the original SQL and syntax, and for the December 2026 retest, fixes and documentation.
