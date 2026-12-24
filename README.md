@@ -4,7 +4,7 @@ A security review of a Java desktop app with a MySQL database, from a Secure Sof
 
 **4 security problems found, fixed and tested again.** [Read the full review](SECURITY_REVIEW.md)
 
-**My work:** I did the threat model, the security testing and the code review fixes for this course app in April 2026. In December 2026 I went back, reproduced the double booking, and retested and fixed the 4 problems with AI help. The app itself was built for the course, this repo is about its security review.
+**My work:** I did the threat model, the security testing and the code review fixes for this course app in April 2026. In December 2026 I went back and reproduced the double booking. The 4 problems were retested and fixed with AI help. The app and requirements were built as a group course project; this repo is about its security review.
 
 ## Results
 
